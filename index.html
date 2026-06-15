@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mum — This Is What's On My Plate Right Now</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap');
+
+:root{
+  --bg:#010306;
+  --card:rgba(8,14,30,0.92);
+  --blue:#3b82f6;
+  --cyan:#06b6d4;
+  --violet:#7c3aed;
+  --pink:#ec4899;
+  --amber:#f59e0b;
+  --emerald:#10b981;
+  --rose:#f43f5e;
+  --orange:#f97316;
+  --txt:#f1f5f9;
+  --txt2:#94a3b8;
+  --txt3:#475569;
+  --bdr:rgba(255,255,255,0.07);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);color:var(--txt);
+  overflow-x:hidden;line-height:1.7;
+}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+#prog{
+  position:fixed;top:0;left:0;height:3px;width:0;
+  background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));
+  z-index:9999;box-shadow:0 0 14px rgba(124,58,237,0.7);
+  transition:width 0.05s linear;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:0.3;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+  background:rgba(1,3,6,0.82);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--bdr);
+}
+.nav-to{
+  font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:0.9rem;
+  color:var(--pink);letter-spacing:-0.01em;
+}
+.nav-from{
+  font-family:'JetBrains Mono',monospace;font-size:0.65rem;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--txt3);
+}
+.nav-pill{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.25);
+  border-radius:100px;padding:6px 14px;
+  font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--pink);
+}
+.nav-pill .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--pink);box-shadow:0 0 8px var(--pink);
+  animation:blink 1.8s ease infinite;
+}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.8)}}
+
+/* HERO */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:120px 28px 90px;
+  position:relative;z-index:2;
+}
+.to-pill{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.25);
+  border-radius:100px;padding:10px 22px;
+  font-family:'Space Grotesk',sans-serif;font-weight:600;
+  font-size:0.9rem;color:var(--pink);margin-bottom:32px;
+  opacity:0;animation:up 0.8s ease 0.2s forwards;
+}
+.heart-ico{animation:heartbeat 1.4s ease infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.25)}28%{transform:scale(1)}42%{transform:scale(1.15)}70%{transform:scale(1)}}
+.hero-h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(2.4rem,7.5vw,6.5rem);
+  font-weight:800;line-height:1.0;letter-spacing:-0.04em;
+  margin-bottom:28px;
+  opacity:0;animation:up 0.8s ease 0.4s forwards;
+}
+.hero-h1 .line1{display:block;color:#fff}
+.hero-h1 .line2{
+  display:block;
+  background:linear-gradient(135deg,var(--pink) 0%,var(--violet) 50%,var(--blue) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-size:200%;animation:gs 5s ease infinite,up 0.8s ease 0.4s forwards;
+}
+@keyframes gs{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero-sub{
+  font-family:'Lora',serif;font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.3rem);color:var(--txt2);
+  max-width:680px;line-height:1.9;
+  opacity:0;animation:up 0.8s ease 0.6s forwards;margin-bottom:52px;
+}
+.hero-sub em{color:var(--txt);font-style:normal;font-weight:600}
+.hero-note{
+  max-width:640px;
+  background:linear-gradient(135deg,rgba(6,182,212,0.07),rgba(59,130,246,0.05));
+  border:1px solid rgba(6,182,212,0.2);border-radius:20px;padding:28px 32px;
+  font-size:0.95rem;color:var(--txt2);line-height:1.85;text-align:left;
+  opacity:0;animation:up 0.8s ease 0.8s forwards;
+  position:relative;
+}
+.hero-note::before{
+  content:'⚡';position:absolute;top:-14px;left:28px;
+  font-size:1.4rem;
+}
+.hero-note strong{color:var(--txt)}
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+  letter-spacing:0.18em;text-transform:uppercase;color:var(--txt3);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  animation:float 3s ease infinite;
+}
+.scroll-hint::after{content:'';display:block;width:1px;height:44px;background:linear-gradient(to bottom,var(--violet),transparent)}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(10px)}}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION WRAPPER */
+.sec{position:relative;z-index:2}
+.container{max-width:1120px;margin:0 auto;padding:0 28px}
+.div{max-width:1120px;margin:0 auto;padding:0 28px;height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,0.2),rgba(59,130,246,0.15),transparent)}
+
+/* SECTION HEADERS */
+.sh{text-align:center;padding:80px 28px 44px}
+.tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;font-size:0.67rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  padding:7px 16px;border-radius:100px;margin-bottom:18px;
+}
+.t-b{color:var(--blue);background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2)}
+.t-v{color:var(--violet);background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2)}
+.t-c{color:var(--cyan);background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2)}
+.t-p{color:var(--pink);background:rgba(236,72,153,0.08);border:1px solid rgba(236,72,153,0.2)}
+.t-a{color:var(--amber);background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2)}
+.t-e{color:var(--emerald);background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2)}
+.t-r{color:var(--rose);background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.2)}
+.sh h2{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(1.8rem,5vw,3.2rem);font-weight:800;
+  line-height:1.1;letter-spacing:-0.03em;margin-bottom:16px;
+}
+.sh p{font-size:clamp(0.9rem,2vw,1.1rem);color:var(--txt2);max-width:680px;margin:0 auto;line-height:1.85}
+
+/* PLATE ITEMS — THE MAIN EVENT */
+.plate{max-width:1000px;margin:0 auto;padding:0 28px 90px;display:flex;flex-direction:column;gap:24px}
+.plate-item{
+  display:grid;gap:0;
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:24px;overflow:hidden;
+  backdrop-filter:blur(24px);
+  transition:transform 0.3s,box-shadow 0.3s,border-color 0.3s;
+  opacity:0;transform:translateY(24px);
+  transition:opacity 0.6s ease,transform 0.6s ease,box-shadow 0.3s,border-color 0.3s;
+}
+.plate-item.vis{opacity:1;transform:translateY(0)}
+.plate-item:hover{
+  border-color:rgba(124,58,237,0.3);
+  box-shadow:0 20px 70px rgba(0,0,0,0.5),0 0 50px rgba(124,58,237,0.08);
+}
+.plate-header{
+  display:flex;align-items:flex-start;gap:20px;
+  padding:32px 32px 24px;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  position:relative;overflow:hidden;
+}
+.plate-header::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.plate-num{
+  flex-shrink:0;
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:1.3rem;
+  position:relative;
+}
+.plate-title-group{flex:1}
+.plate-label{
+  font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+  letter-spacing:0.16em;text-transform:uppercase;margin-bottom:8px;opacity:0.7;
+}
+.plate-title{
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(1.1rem,3vw,1.45rem);
+  font-weight:800;line-height:1.2;letter-spacing:-0.02em;
+}
+.plate-body{padding:24px 32px;font-size:0.92rem;color:var(--txt2);line-height:1.85}
+.plate-body p{margin-bottom:14px}
+.plate-body p:last-child{margin-bottom:0}
+.plate-body strong{color:var(--txt)}
+.plate-body .highlight{
+  display:inline;padding:1px 6px;border-radius:5px;
+  font-weight:600;
+}
+.plate-footer{
+  padding:16px 32px 24px;
+  display:flex;align-items:center;gap:10px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.67rem;letter-spacing:0.1em;text-transform:uppercase;
+}
+.urgency-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  animation:blink 1.8s ease infinite;
+}
+.impact-bar{
+  flex:1;height:4px;border-radius:2px;overflow:hidden;
+  background:rgba(255,255,255,0.06);
+}
+.impact-fill{height:100%;border-radius:2px;transition:width 1.5s ease}
+
+/* URGENCY LEVELS */
+.urgent-crit .plate-header::before{background:linear-gradient(90deg,var(--rose),var(--pink),transparent)}
+.urgent-high .plate-header::before{background:linear-gradient(90deg,var(--orange),var(--amber),transparent)}
+.urgent-med .plate-header::before{background:linear-gradient(90deg,var(--blue),var(--cyan),transparent)}
+.urgent-low .plate-header::before{background:linear-gradient(90deg,var(--violet),transparent)}
+
+/* OVERWHELM MAP */
+.overwhelm-map{
+  max-width:960px;margin:0 auto;padding:0 28px 90px;
+  display:grid;gap:16px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
+}
+.om-card{
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:18px;padding:24px;
+  backdrop-filter:blur(24px);
+  transition:transform 0.25s,border-color 0.25s;
+  opacity:0;transform:scale(0.95);
+  transition:opacity 0.5s ease,transform 0.5s ease,border-color 0.25s,box-shadow 0.25s;
+}
+.om-card.vis{opacity:1;transform:scale(1)}
+.om-card:hover{transform:translateY(-5px) scale(1.02);border-color:rgba(124,58,237,0.3);box-shadow:0 16px 50px rgba(0,0,0,0.4)}
+.om-ico{font-size:2rem;margin-bottom:12px;display:block;filter:drop-shadow(0 0 12px currentColor)}
+.om-name{font-family:'Space Grotesk',sans-serif;font-size:0.92rem;font-weight:700;margin-bottom:8px}
+.om-txt{font-size:0.78rem;color:var(--txt2);line-height:1.65}
+.om-tag{
+  display:inline-block;margin-top:10px;
+  font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;
+  padding:3px 9px;border-radius:100px;font-family:'JetBrains Mono',monospace;
+}
+
+/* OPTIONS SECTION */
+.options-grid{
+  max-width:980px;margin:0 auto;padding:0 28px 90px;
+  display:grid;gap:18px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+}
+.opt-card{
+  border-radius:22px;padding:34px;border:1px solid;
+  position:relative;overflow:hidden;
+  backdrop-filter:blur(24px);
+  transition:transform 0.3s,box-shadow 0.3s;
+  opacity:0;transform:translateY(20px);
+  transition:opacity 0.5s ease,transform 0.5s ease,box-shadow 0.3s;
+}
+.opt-card.vis{opacity:1;transform:translateY(0)}
+.opt-card:hover{transform:translateY(-5px)}
+.opt-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.opt-num{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:3rem;font-weight:900;line-height:1;
+  margin-bottom:16px;opacity:0.15;
+}
+.opt-title{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:12px}
+.opt-desc{font-size:0.86rem;color:var(--txt2);line-height:1.75}
+.opt-verdict{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:16px;padding:6px 14px;border-radius:100px;
+  font-size:0.72rem;font-weight:600;font-family:'JetBrains Mono',monospace;
+  letter-spacing:0.08em;text-transform:uppercase;
+}
+
+/* THE ASK */
+#ask{padding:90px 28px 110px;text-align:center;position:relative;z-index:2}
+.ask-nebula{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 40% 50%,rgba(236,72,153,0.1) 0%,transparent 55%),
+    radial-gradient(ellipse at 65% 50%,rgba(124,58,237,0.08) 0%,transparent 55%);
+}
+.ask-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:0.7rem;
+  letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--pink);margin-bottom:26px;display:block;
+  position:relative;z-index:1;
+}
+.ask-h{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(2.2rem,6.5vw,5rem);
+  font-weight:800;line-height:1.0;letter-spacing:-0.04em;
+  margin-bottom:40px;position:relative;z-index:1;
+  background:linear-gradient(135deg,#fff 0%,var(--pink) 40%,var(--violet) 70%,var(--blue) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-size:200%;animation:gs 5s ease infinite;
+}
+.ask-box{
+  max-width:760px;margin:0 auto 52px;
+  background:var(--card);border:1px solid rgba(236,72,153,0.2);
+  border-radius:26px;padding:44px 40px;text-align:left;
+  position:relative;z-index:1;backdrop-filter:blur(24px);
+}
+.ask-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--pink),var(--violet),var(--blue));
+  border-radius:26px 26px 0 0;
+}
+.ask-box .big{
+  font-family:'Lora',serif;font-style:italic;
+  font-size:clamp(1.05rem,2.5vw,1.3rem);font-weight:600;
+  color:var(--txt);line-height:1.7;margin-bottom:24px;
+  padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.ask-box p{font-size:0.93rem;color:var(--txt2);line-height:1.9;margin-bottom:16px}
+.ask-box p:last-child{margin-bottom:0}
+.ask-box strong{color:var(--txt)}
+.btn-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;position:relative;z-index:1}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 28px;border-radius:14px;
+  font-family:'Space Grotesk',sans-serif;font-size:0.9rem;font-weight:700;
+  text-decoration:none;cursor:pointer;border:none;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.btn-p{
+  background:linear-gradient(135deg,var(--pink),var(--violet));
+  color:#fff;box-shadow:0 6px 28px rgba(236,72,153,0.4);
+}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 12px 44px rgba(236,72,153,0.6)}
+.btn-g{
+  background:transparent;border:1px solid rgba(255,255,255,0.12);color:var(--txt2);
+}
+.btn-g:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+
+/* QUOTE */
+.q-wrap{max-width:800px;margin:0 auto;padding:0 28px 80px}
+.q-in{
+  position:relative;padding:48px 40px;border-radius:24px;
+  text-align:center;overflow:hidden;
+}
+.q-in::before{
+  content:'"';position:absolute;top:-24px;left:14px;
+  font-size:13rem;color:rgba(236,72,153,0.07);
+  font-family:Georgia,serif;line-height:1;pointer-events:none;
+}
+.q-in blockquote{
+  font-family:'Lora',serif;font-style:italic;
+  font-size:clamp(1rem,2.8vw,1.45rem);font-weight:600;
+  line-height:1.7;color:var(--txt);position:relative;z-index:1;
+}
+.q-in cite{
+  display:block;margin-top:20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;color:var(--txt3);letter-spacing:0.08em;
+  font-style:normal;position:relative;z-index:1;
+}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--bdr);padding:36px 28px;
+  text-align:center;color:var(--txt3);
+  font-family:'JetBrains Mono',monospace;font-size:0.7rem;
+  letter-spacing:0.06em;position:relative;z-index:2;line-height:1.9;
+}
+
+/* FADE */
+.fi{opacity:0;transform:translateY(20px);transition:opacity 0.7s ease,transform 0.7s ease}
+.fi.vis{opacity:1;transform:translateY(0)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(236,72,153,0.3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(236,72,153,0.6)}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div>
+    <div class="nav-to">💌 To: Mum</div>
+    <div class="nav-from">From: Your Son — in the only language I have right now</div>
+  </div>
+  <div class="nav-pill"><span class="dot"></span>Please Read Fully</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="to-pill"><span class="heart-ico">💗</span> Mum — this is what's actually going on</div>
+  <h1 class="hero-h1">
+    <span class="line1">I'm Not Sure Whether</span>
+    <span class="line2">To Apologize or Explain</span>
+  </h1>
+  <p class="hero-sub">
+    So I'm choosing to <em>explain</em> — as clearly and honestly<br/>as I possibly can. This is my voice right now.<br/>
+    Written words are how I speak. Please hear them.
+  </p>
+  <div class="hero-note">
+    <strong>Before you read anything else —</strong><br/><br/>
+    I am not asking for money. I am not asking you to fix anything. I am asking for one thing only: <strong>read this fully, trust what it says, and please don't ask me to talk about it in person afterward.</strong> I know that's how you communicate and I love that about you — but autistically, I simply cannot. <strong>This document IS the conversation.</strong> Receiving it as such is the most loving thing you can do right now.
+  </div>
+  <div class="scroll-hint">scroll down — all of it matters</div>
+</section>
+
+<!-- WHAT IS ON THE PLATE -->
+<section id="plate" class="sec">
+  <div class="sh fi">
+    <span class="tag t-v">The Full Picture</span>
+    <h2>What's Actually On My Plate Right Now</h2>
+    <p>These aren't excuses. They aren't dramatic. They are six real, interconnected, simultaneous things — each one feeding into the others. Understanding all six is the only way the full picture makes sense.</p>
+  </div>
+
+  <div class="plate">
+
+    <!-- 1 -->
+    <div class="plate-item urgent-crit" style="--delay:0.1s">
+      <div class="plate-header">
+        <div class="plate-num" style="background:rgba(244,63,94,0.15);color:var(--rose)">1</div>
+        <div class="plate-title-group">
+          <div class="plate-label" style="color:var(--rose)">Health — Physical &amp; Neurological</div>
+          <div class="plate-title">My Brain &amp; Body Are at a Critical Threshold</div>
+        </div>
+      </div>
+      <div class="plate-body">
+        <p>For years — not months, <strong>years</strong> — my doctors have told me that if I don't seriously shut off my brain and rest, the consequences will be irreversible. The brain is a muscle. Like any muscle pushed past its limit, it bruises. Mine is so far past bruised that there's no word for where it is.</p>
+        <p>This isn't normal tiredness. This neurological overload <strong>directly impacts my heart</strong> (cardiomegaly — my heart is physically enlarged from chronic stress), my kidneys, my back, my entire body. These aren't separate problems. They are one cascade with one source: <strong>years of unrelieved, life-threatening exhaustion and stress.</strong></p>
+        <p>My doctors gave me two paths: hospital admission — bed rest for a month at significant cost — or self-directed rest at home with the same outcome. I've been choosing the second. <span class="highlight" style="background:rgba(244,63,94,0.15);color:var(--rose)">This is not laziness. This is the medically indicated treatment.</span></p>
+      </div>
+      <div class="plate-footer" style="color:var(--rose)">
+        <div class="urgency-dot" style="background:var(--rose);color:var(--rose)"></div>
+        <span>Critical — Life-threatening if unaddressed</span>
+        <div class="impact-bar"><div class="impact-fill" style="width:100%;background:linear-gradient(90deg,var(--rose),var(--pink))"></div></div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="plate-item urgent-crit" style="--delay:0.2s">
+      <div class="plate-header">
+        <div class="plate-num" style="background:rgba(236,72,153,0.15);color:var(--pink)">2</div>
+        <div class="plate-title-group">
+          <div class="plate-label" style="color:var(--pink)">The Recovery Paradox</div>
+          <div class="plate-title">It Takes Days to Rebuild What One Thing Can Destroy in Seconds</div>
+        </div>
+      </div>
+      <div class="plate-body">
+        <p>Because of #1, it takes me <strong>days upon days</strong> of protected downtime to get to the mental state I need — the state where I can think clearly, focus, and tackle the mountain in front of me like an Olympian clearing hurdles.</p>
+        <p>Here's what you need to understand: <strong>even small interruptions completely reset that recovery clock to zero.</strong> A question, a request, a reminder from someone — it collapses the mental state that took days to build, I spiral, and the entire multi-day process starts over. This isn't weakness. It is how autistic burnout biologically operates — documented in clinical research.</p>
+        <p>The older I get and the more stress accumulates, the more intensely the autistic triggers hit. It becomes a <strong>never-ending reactive cycle</strong> — which makes the proactive work I need to do to get out of this harder and harder to accomplish. I need days of stillness to access the mind I need to fix this.</p>
+      </div>
+      <div class="plate-footer" style="color:var(--pink)">
+        <div class="urgency-dot" style="background:var(--pink)"></div>
+        <span>Critical — Directly blocks all progress on everything below</span>
+        <div class="impact-bar"><div class="impact-fill" style="width:100%;background:linear-gradient(90deg,var(--pink),var(--violet))"></div></div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="plate-item urgent-high" style="--delay:0.3s">
+      <div class="plate-header">
+        <div class="plate-num" style="background:rgba(245,158,11,0.15);color:var(--amber)">3</div>
+        <div class="plate-title-group">
+          <div class="plate-label" style="color:var(--amber)">Communication — This Is Critical</div>
+          <div class="plate-title">Written Words Are My Language. Please Let Them Be Enough.</div>
+        </div>
+      </div>
+      <div class="plate-body">
+        <p>Even building this document right now is pulling me into anxiety, uncertainty, and fear — and that costs me days of recovery. But I'm doing it because <strong>you not knowing is costing me more.</strong></p>
+        <p>In-person discussion, phone calls, being asked to explain things verbally — <span class="highlight" style="background:rgba(245,158,11,0.12);color:var(--amber)">these are not my language.</span> I have tried. I genuinely have. But autistically, I cannot do it. This isn't hiding. This isn't avoiding. If I could do in-person conversations right now, I would be doing them immediately — because I know that's what you need.</p>
+        <p><strong>This written communication IS the honest, real conversation.</strong> Every word here has been thought through. Please receive it as such. And most critically — please don't ask me to "talk about it" after reading this. That single request can set me back days.</p>
+      </div>
+      <div class="plate-footer" style="color:var(--amber)">
+        <div class="urgency-dot" style="background:var(--amber)"></div>
+        <span>High — The foundation of everything else working</span>
+        <div class="impact-bar"><div class="impact-fill" style="width:90%;background:linear-gradient(90deg,var(--amber),var(--orange))"></div></div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="plate-item urgent-high" style="--delay:0.4s">
+      <div class="plate-header">
+        <div class="plate-num" style="background:rgba(249,115,22,0.15);color:var(--orange)">4</div>
+        <div class="plate-title-group">
+          <div class="plate-label" style="color:var(--orange)">Betrayal &amp; Legal Threats</div>
+          <div class="plate-title">People I Trusted Are Now Weaponizing That Trust Against Me</div>
+        </div>
+      </div>
+      <div class="plate-body">
+        <p>I made mistakes trusting certain people — Matt, Paul, Robby, Josh. I delegated, believed in them, and they have all either burned me or are actively trying to. They see what I've built and, because I'm scattered and exhausted, they believe they can use emotional abuse, legal threats, and manipulation to take what they didn't earn, build, or deserve.</p>
+        <p><strong>That is not going to happen.</strong> But managing it — while in the health state I'm in, while building what I'm building, while keeping everything else on this list moving — is an enormous weight that has no right to exist.</p>
+        <p>I am learning that <span class="highlight" style="background:rgba(249,115,22,0.12);color:var(--orange)">I cannot trust anyone with this work right now.</span> I need to do this myself. That's the only clean path through. I know how extreme that sounds. It is the rational response to what I have evidence of.</p>
+      </div>
+      <div class="plate-footer" style="color:var(--orange)">
+        <div class="urgency-dot" style="background:var(--orange)"></div>
+        <span>High — Active legal &amp; emotional threat requiring navigation</span>
+        <div class="impact-bar"><div class="impact-fill" style="width:85%;background:linear-gradient(90deg,var(--orange),var(--amber))"></div></div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="plate-item urgent-med" style="--delay:0.5s">
+      <div class="plate-header">
+        <div class="plate-num" style="background:rgba(59,130,246,0.15);color:var(--blue)">5</div>
+        <div class="plate-title-group">
+          <div class="plate-label" style="color:var(--blue)">The AI &amp; Legal Landscape</div>
+          <div class="plate-title">Building in a World That Changes Completely — Every Single Day</div>
+        </div>
+      </div>
+      <div class="plate-body">
+        <p>The products I'm building exist in the AI technology and compliance space. This landscape is not slowly evolving. It is changing <strong>completely, materially, every single day.</strong> New regulations drop. AI platforms update. Legal requirements shift. Compliance frameworks that didn't exist yesterday are mandatory today.</p>
+        <p>By the time you read this sentence, something significant in AI will have changed. Keeping pace with this while simultaneously building products that have <strong>never been built before</strong> — while managing #1 through #4 — is a cognitive load that is genuinely unprecedented. There is no textbook for this. There is no one to ask. I am figuring it out in real time, in a moving landscape, with a bruised brain.</p>
+      </div>
+      <div class="plate-footer" style="color:var(--blue)">
+        <div class="urgency-dot" style="background:var(--blue)"></div>
+        <span>Ongoing — Daily monitoring required to stay viable</span>
+        <div class="impact-bar"><div class="impact-fill" style="width:75%;background:linear-gradient(90deg,var(--blue),var(--cyan))"></div></div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="plate-item urgent-med" style="--delay:0.6s">
+      <div class="plate-header">
+        <div class="plate-num" style="background:rgba(6,182,212,0.15);color:var(--cyan)">6</div>
+        <div class="plate-title-group">
+          <div class="plate-label" style="color:var(--cyan)">Immediate Practical Pressures</div>
+          <div class="plate-title">The Right-Now Things Competing With Everything Else</div>
+        </div>
+      </div>
+      <div class="plate-body">
+        <p>Alongside all of the above, there are immediate practical things pressing right now — each one small on its own, each one a clock I'm watching while trying to manage everything else:</p>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <li style="display:flex;align-items:flex-start;gap:12px;font-size:0.88rem">
+            <span style="flex-shrink:0;width:22px;height:22px;border-radius:7px;background:rgba(244,63,94,0.15);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:0.7rem;margin-top:2px;font-weight:700">!</span>
+            <span><strong style="color:var(--rose)">Storage unit payment due in 6 days</strong> — everything I own is in there</span>
+          </li>
+          <li style="display:flex;align-items:flex-start;gap:12px;font-size:0.88rem">
+            <span style="flex-shrink:0;width:22px;height:22px;border-radius:7px;background:rgba(245,158,11,0.15);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:0.7rem;margin-top:2px;font-weight:700">!</span>
+            <span><strong style="color:var(--amber)">Quitting tobacco cold turkey</strong> — can't afford it anymore; adding withdrawal on top of everything else</span>
+          </li>
+          <li style="display:flex;align-items:flex-start;gap:12px;font-size:0.88rem">
+            <span style="flex-shrink:0;width:22px;height:22px;border-radius:7px;background:rgba(59,130,246,0.15);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:0.7rem;margin-top:2px;font-weight:700">?</span>
+            <span><strong style="color:var(--blue)">Source code resolution for Mousington &amp; 3 other products</strong> — critical technical blockers that need to be solved before I can move forward on those builds</span>
+          </li>
+          <li style="display:flex;align-items:flex-start;gap:12px;font-size:0.88rem">
+            <span style="flex-shrink:0;width:22px;height:22px;border-radius:7px;background:rgba(124,58,237,0.15);color:var(--violet);display:flex;align-items:center;justify-content:center;font-size:0.7rem;margin-top:2px;font-weight:700">↻</span>
+            <span><strong style="color:var(--violet)">All of #1–#5 running simultaneously</strong> as context for every single one of these</span>
+          </li>
+        </ul>
+      </div>
+      <div class="plate-footer" style="color:var(--cyan)">
+        <div class="urgency-dot" style="background:var(--cyan)"></div>
+        <span>Immediate — These have hard deadlines in days</span>
+        <div class="impact-bar"><div class="impact-fill" style="width:70%;background:linear-gradient(90deg,var(--cyan),var(--blue))"></div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="div" style="margin-bottom:0"></div>
+
+<!-- HOW EVERYTHING IS CONNECTED -->
+<section id="connected" class="sec">
+  <div class="sh fi">
+    <span class="tag t-c">Why It All Feels Impossible</span>
+    <h2>Everything Is Connected to Everything</h2>
+    <p>This isn't six separate problems. It's one system where each piece makes all the others harder. This is the part that takes a seminar course to fully explain — but here is the short version.</p>
+  </div>
+  <div class="overwhelm-map fi">
+    <div class="om-card">
+      <span class="om-ico" style="color:var(--rose)">⚡</span>
+      <div class="om-name" style="color:var(--rose)">Health → Everything</div>
+      <div class="om-txt">When the brain and body are in critical burnout, capacity for every other task on this list drops to near zero. It is the foundation everything else stands on — and it is cracked.</div>
+      <span class="om-tag" style="background:rgba(244,63,94,0.1);color:var(--rose);border:1px solid rgba(244,63,94,0.2)">Root Cause</span>
+    </div>
+    <div class="om-card">
+      <span class="om-ico" style="color:var(--pink)">🔄</span>
+      <div class="om-name" style="color:var(--pink)">Stress → More Autism Triggers</div>
+      <div class="om-txt">The more stress accumulates, the more intensely autistic behaviors and reactions emerge — which adds more stress. A feedback loop with no natural exit except protected rest.</div>
+      <span class="om-tag" style="background:rgba(236,72,153,0.1);color:var(--pink);border:1px solid rgba(236,72,153,0.2)">Feedback Loop</span>
+    </div>
+    <div class="om-card">
+      <span class="om-ico" style="color:var(--amber)">🛡️</span>
+      <div class="om-name" style="color:var(--amber)">Betrayal → Isolation Required</div>
+      <div class="om-txt">The people who burned me created a situation where I must now do everything alone — which multiplies the workload on an already exhausted brain, at the worst possible time.</div>
+      <span class="om-tag" style="background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.2)">Compounding</span>
+    </div>
+    <div class="om-card">
+      <span class="om-ico" style="color:var(--blue)">🌊</span>
+      <div class="om-name" style="color:var(--blue)">AI Landscape → Daily Urgency</div>
+      <div class="om-txt">The landscape changing daily means I can never fully stop and recover — because stopping for even a week can mean missing something that makes weeks of prior work obsolete.</div>
+      <span class="om-tag" style="background:rgba(59,130,246,0.1);color:var(--blue);border:1px solid rgba(59,130,246,0.2)">Constant Pressure</span>
+    </div>
+    <div class="om-card">
+      <span class="om-ico" style="color:var(--violet)">💗</span>
+      <div class="om-name" style="color:var(--violet)">Empathy → Can't Be Selfish</div>
+      <div class="om-txt">My autistic brain cannot turn off its care for others — even when survival demands it. I spend energy I don't have trying not to burden anyone. This is not chosen. It is wired in.</div>
+      <span class="om-tag" style="background:rgba(124,58,237,0.1);color:var(--violet);border:1px solid rgba(124,58,237,0.2)">Invisible Weight</span>
+    </div>
+    <div class="om-card">
+      <span class="om-ico" style="color:var(--emerald)">🏆</span>
+      <div class="om-name" style="color:var(--emerald)">The Work → Unprecedented</div>
+      <div class="om-txt">Everything being built has never been built before. There is no roadmap, no mentor, no industry guide. Every step is first-of-its-kind territory being navigated by a brain running on empty.</div>
+      <span class="om-tag" style="background:rgba(16,185,129,0.1);color:var(--emerald);border:1px solid rgba(16,185,129,0.2)">No Roadmap</span>
+    </div>
+  </div>
+</section>
+
+<div class="div" style="margin-bottom:0"></div>
+
+<!-- THE THREE OPTIONS -->
+<section id="options" class="sec">
+  <div class="sh fi">
+    <span class="tag t-r">The Honest Truth</span>
+    <h2>The Three Options in Front of Me</h2>
+    <p>I am not being dramatic. These are the actual options as I see them right now. I need you to understand why only one of them is real.</p>
+  </div>
+
+  <div class="options-grid">
+    <div class="opt-card" style="background:rgba(16,185,129,0.06);border-color:rgba(16,185,129,0.25)">
+      <div class="opt-card::before" style="background:linear-gradient(90deg,var(--emerald),transparent)"></div>
+      <div class="opt-num" style="color:var(--emerald)">01</div>
+      <div class="opt-title" style="color:var(--emerald)">Push Through — As the Authentic Me</div>
+      <div class="opt-desc">Accept that a lot of people are going to be frustrated with me, not understand me, or think I'm being strange and avoidant. Accept that I need to be the awkward, unexplainable, autistic person I am in order to move fast enough through all of this to come out the other side. Stop apologizing for how my brain works.</div>
+      <div class="opt-verdict" style="background:rgba(16,185,129,0.15);color:var(--emerald);border:1px solid rgba(16,185,129,0.3)">✓ The Only Real Path Forward</div>
+    </div>
+    <div class="opt-card" style="background:rgba(244,63,94,0.05);border-color:rgba(244,63,94,0.2)">
+      <div class="opt-num" style="color:var(--rose);opacity:0.5">02</div>
+      <div class="opt-title" style="color:var(--rose)">Shut Everything Down</div>
+      <div class="opt-desc">Fold. Walk away from everything I've built. Try to get a job — in a market that will not hire a "failed startup autistic person" no matter what was actually built. Throw away every hope, dream, and thing that makes my life meaningful. Live only for others' sake because my own life has become worthless to me.</div>
+      <div class="opt-verdict" style="background:rgba(244,63,94,0.1);color:var(--rose);border:1px solid rgba(244,63,94,0.2)">✕ This is not living. This is giving up.</div>
+    </div>
+    <div class="opt-card" style="background:rgba(124,58,237,0.05);border-color:rgba(124,58,237,0.2)">
+      <div class="opt-num" style="color:var(--violet);opacity:0.5">03</div>
+      <div class="opt-title" style="color:var(--violet)">Assisted Living</div>
+      <div class="opt-desc">Find a facility and government funding to provide care for an autistic adult who cannot sustain daily life under these conditions anymore — living only so that loved ones don't lose me. Existing rather than living.</div>
+      <div class="opt-verdict" style="background:rgba(124,58,237,0.1);color:var(--violet);border:1px solid rgba(124,58,237,0.2)">✕ A last resort. Not where I am.</div>
+    </div>
+  </div>
+
+  <div class="q-wrap fi" style="padding-top:20px">
+    <div class="q-in" style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.05));border:1px solid rgba(16,185,129,0.2)">
+      <blockquote>"Option one is the only option — but it requires the people who love me to understand why I have to be exactly who I am, move how I move, and communicate how I communicate. Without that understanding, I can't clear the hurdles fast enough."</blockquote>
+      <cite>— This is why this document exists</cite>
+    </div>
+  </div>
+</section>
+
+<div class="div" style="margin-bottom:0"></div>
+
+<!-- THE ASK -->
+<section id="ask">
+  <div class="ask-nebula"></div>
+  <div style="position:relative;z-index:2">
+    <span class="ask-eyebrow">What I Need From You, Mum</span>
+    <h2 class="ask-h">
+      Not Fixes.<br/>
+      Not Money.<br/>
+      Just This.
+    </h2>
+    <div class="ask-box fi">
+      <div class="big">"I love you, and I'm telling you all of this because I don't want awkwardness, tension, or decisions made on assumptions instead of facts. I'm telling you because you deserve to know — and because I can feel my body and mind getting dangerously close to completely shutting down."</div>
+      <p>I am <strong>not asking for money.</strong> I am not asking you to solve this. I am asking for something that costs nothing and means everything: <strong>space, trust, and understanding.</strong></p>
+      <p>Space to be me without guilt. Trust that when I go quiet, something important is happening. Understanding that my silence is work — that my stillness is me rebuilding the mind I need to win this.</p>
+      <p>One of the hardest parts of being an autistic savant is that <strong>I cannot be selfish</strong> — even when my life depends on it. I spend energy I don't have worrying about your life, your comfort, your feelings about all of this. I need — for just this window of time — to block that instinct enough to get through this. <strong>Your understanding makes that possible.</strong> Your confusion or frustration makes it impossible.</p>
+      <p><strong>I am going to win this. Option one is the path. I just need the people I love to hold the space for me to take it.</strong></p>
+    </div>
+    <div class="btn-row">
+      <a href="#plate" class="btn btn-p">↑ Read the Full Plate Again</a>
+      <a href="#hero" class="btn btn-g">Back to the Top</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Written with love, honesty, and everything I have left right now.</p>
+  <p>This is not a goodbye. This is a bridge.</p>
+  <p style="margin-top:10px;opacity:0.35;font-size:0.62rem">Nirmata Holdings · June 2026 · For Mum</p>
+</footer>
+
+<script>
+// ── CANVAS ──────────────────────────────────────────────
+const C = document.getElementById('bg-canvas');
+const cx = C.getContext('2d');
+let W, H;
+function resize(){W=C.width=window.innerWidth;H=C.height=window.innerHeight}
+resize(); window.addEventListener('resize',resize,{passive:true});
+
+let stars=[], nebulae=[], shooters=[];
+const colors=['rgba(236,72,153,0.04)','rgba(124,58,237,0.04)','rgba(59,130,246,0.035)','rgba(6,182,212,0.03)'];
+
+for(let i=0;i<200;i++){
+  stars.push({
+    x:Math.random()*2000,y:Math.random()*1200,
+    r:Math.random()*1.7+0.2,
+    o:Math.random()*0.65+0.08,
+    s:Math.random()*0.35+0.04,d:Math.random()>0.5?1:-1,
+    vx:(Math.random()-0.5)*0.06,vy:(Math.random()-0.5)*0.06,
+    hue:Math.random()>0.7?320:Math.random()>0.5?270:200
+  });
+}
+for(let i=0;i<7;i++){
+  nebulae.push({
+    x:Math.random()*2000,y:Math.random()*1200,
+    r:180+Math.random()*380,
+    vx:(Math.random()-0.5)*0.12,vy:(Math.random()-0.5)*0.12,
+    col:colors[i%colors.length]
+  });
+}
+function spawnShooter(){
+  shooters.push({
+    x:Math.random()*W,y:Math.random()*H*0.5,
+    vx:2.5+Math.random()*4,vy:1+Math.random()*2,
+    len:70+Math.random()*110,life:1,decay:0.018+Math.random()*0.02
+  });
+}
+setInterval(spawnShooter,4200);
+
+function draw(){
+  cx.clearRect(0,0,W,H);
+  nebulae.forEach(n=>{
+    n.x+=n.vx;n.y+=n.vy;
+    if(n.x<-n.r)n.x=W+n.r;if(n.x>W+n.r)n.x=-n.r;
+    if(n.y<-n.r)n.y=H+n.r;if(n.y>H+n.r)n.y=-n.r;
+    const g=cx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);
+    g.addColorStop(0,n.col);g.addColorStop(1,'transparent');
+    cx.fillStyle=g;cx.beginPath();cx.arc(n.x,n.y,n.r,0,Math.PI*2);cx.fill();
+  });
+  stars.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    p.o+=p.s*p.d*0.007;if(p.o>0.8||p.o<0.03)p.d*=-1;
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    cx.fillStyle=`hsla(${p.hue},75%,90%,${p.o})`;cx.fill();
+  });
+  shooters=shooters.filter(s=>s.life>0);
+  shooters.forEach(s=>{
+    s.x+=s.vx;s.y+=s.vy;s.life-=s.decay;
+    const len=s.len;
+    const g=cx.createLinearGradient(s.x,s.y,s.x-s.vx*(len/Math.max(s.vx,0.1)),s.y-s.vy*(len/Math.max(s.vx,0.1)));
+    g.addColorStop(0,`rgba(220,190,255,${s.life*0.65})`);g.addColorStop(1,'transparent');
+    cx.beginPath();cx.moveTo(s.x,s.y);
+    cx.lineTo(s.x-s.vx*(len/Math.max(s.vx,0.1)),s.y-s.vy*(len/Math.max(s.vx,0.1)));
+    cx.strokeStyle=g;cx.lineWidth=1.5;cx.stroke();
+  });
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// ── PROGRESS ────────────────────────────────────────────
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{
+  prog.style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';
+},{passive:true});
+
+// ── OBSERVER ────────────────────────────────────────────
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')});
+},{threshold:0.1});
+document.querySelectorAll('.fi,.om-card,.opt-card').forEach(el=>io.observe(el));
+
+const pio=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting){
+    setTimeout(()=>e.target.classList.add('vis'),i*120);
+  }});
+},{threshold:0.1});
+document.querySelectorAll('.plate-item').forEach((el,i)=>{
+  el.style.transitionDelay=`${i*0.08}s`;
+  pio.observe(el);
+});
+
+// impact bars animate on scroll
+const bario=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const fills=e.target.querySelectorAll('.impact-fill');
+      fills.forEach(f=>{
+        const w=f.style.width;f.style.width='0%';
+        setTimeout(()=>{f.style.width=w;},200);
+      });
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('.plate-item').forEach(el=>bario.observe(el));
+
+// om-card stagger
+const omio=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')});
+},{threshold:0.1});
+document.querySelectorAll('.om-card').forEach((el,i)=>{
+  el.style.transitionDelay=`${i*0.1}s`;
+  omio.observe(el);
+});
+
+// opt-card stagger
+const optio=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')});
+},{threshold:0.1});
+document.querySelectorAll('.opt-card').forEach((el,i)=>{
+  el.style.transitionDelay=`${i*0.15}s`;
+  optio.observe(el);
+});
+</script>
+</body>
+</html>
